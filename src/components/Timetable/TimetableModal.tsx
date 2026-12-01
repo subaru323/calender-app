@@ -9,6 +9,7 @@ import {
   generateTimetableEvents,
   type Period,
   type TimetableGrid,
+  type TimetableSeed,
 } from "../../lib/timetable";
 import { Modal } from "../shared/Modal";
 
@@ -19,11 +20,14 @@ export function TimetableModal({
   open,
   onClose,
   onSubmit,
+  seed,
 }: {
   open: boolean;
   onClose: () => void;
   /** drafts を生成して渡す。replace=true なら既存の時間割を置き換える。 */
   onSubmit: (drafts: EventDraft[], replace: boolean) => void;
+  /** 画像読み取りなどで得た初期状態。渡されたらグリッドを置き換える。 */
+  seed?: TimetableSeed | null;
 }) {
   const [periods, setPeriods] = useState<Period[]>(DEFAULT_PERIODS);
   const [includeSat, setIncludeSat] = useState(false);
@@ -40,6 +44,14 @@ export function TimetableModal({
   useEffect(() => {
     if (open) setActive(null);
   }, [open]);
+
+  // 読み取り結果をグリッドへ流し込む（seed が変わったときだけ）
+  useEffect(() => {
+    if (!open || !seed) return;
+    setGrid(seed.grid);
+    setPeriods(seed.periods);
+    setIncludeSat(seed.includeSat);
+  }, [open, seed]);
 
   const cols = includeSat
     ? WEEKDAY_COLS
@@ -126,6 +138,11 @@ export function TimetableModal({
         <p className="text-sm text-slate-500">
           科目を入れて「登録」すると、学期ぶんの授業予定が自動で全部入ります 🎓
         </p>
+        {seed && (
+          <p className="rounded-xl bg-violet-50 px-3.5 py-2.5 text-sm text-violet-700">
+            📷 写真から読み取りました。間違いがないか確認・修正してから登録してください。
+          </p>
+        )}
 
         {/* グリッド */}
         <div className="-mx-1 overflow-x-auto">

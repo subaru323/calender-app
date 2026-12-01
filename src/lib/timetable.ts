@@ -38,6 +38,13 @@ export interface TimetableCell {
 /** key = `${weekday}-${periodIdx}` → セル */
 export type TimetableGrid = Record<string, TimetableCell>;
 
+/** 時間割エディタの初期状態（画像読み取り結果などから流し込む） */
+export interface TimetableSeed {
+  grid: TimetableGrid;
+  periods: Period[];
+  includeSat: boolean;
+}
+
 export function cellKey(weekday: number, periodIdx: number): string {
   return `${weekday}-${periodIdx}`;
 }

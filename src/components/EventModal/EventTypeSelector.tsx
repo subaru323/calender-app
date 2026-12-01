@@ -7,11 +7,13 @@ export function EventTypeSelector({
   onClose,
   onSelect,
   onTimetable,
+  onVision,
 }: {
   open: boolean;
   onClose: () => void;
   onSelect: (mode: EventMode) => void;
   onTimetable?: () => void;
+  onVision?: () => void;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -102,6 +104,27 @@ export function EventTypeSelector({
                 <p className="mt-0.5 text-xs text-violet-400">毎週の授業を自動生成</p>
               </div>
               <span className="ml-auto text-violet-300">›</span>
+            </button>
+          )}
+
+          {/* 写真から読み取り（VLM） */}
+          {onVision && (
+            <button
+              type="button"
+              onClick={onVision}
+              className="flex items-center gap-4 rounded-2xl border-2 border-emerald-100 bg-emerald-50 px-5 py-4 text-left transition active:scale-[0.98] hover:border-emerald-300 hover:bg-emerald-100"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-500 text-2xl shadow-sm">
+                📷
+              </span>
+              <div>
+                <p className="font-bold text-emerald-800">写真から登録</p>
+                <p className="mt-0.5 text-sm text-emerald-600">
+                  時間割・シフト表を撮るだけ
+                </p>
+                <p className="mt-0.5 text-xs text-emerald-400">AIが読み取って自動入力</p>
+              </div>
+              <span className="ml-auto text-emerald-300">›</span>
             </button>
           )}
         </div>

@@ -47,6 +47,13 @@
 - 「○週間分まとめて登録」で学期分の授業予定を一気に生成（入力負荷を最小化）
 - `seriesId` で生成シリーズを識別し、再登録時は既存の時間割を置き換え（重複防止）
 
+### 📷 写真から登録（VLM）
+- FAB →「写真から登録」で時間割表・シフト表を撮影 / 画像を選ぶだけで自動入力
+- 時間割：読み取り結果を時間割エディタに流し込み、確認・修正してから学期分を一括登録
+- シフト表：自分の名前を入れると複数人の表から自分の分だけ抽出。日付ごとに確認して登録（登録済みは自動で除外）
+- 画像は端末で縮小してからサーバー関数 `api/vision.ts` 経由で Gemini に送信（API キーはブラウザに出さない）
+- モデル出力は `src/lib/vision.ts` で検証・正規化（年の推定、存在しない日付・不正な時刻の除外、重複除去）
+
 ### 🎒 持ち物の自動推論
 種別ごとにテンプレートを自動提案。ホームに **予定ごとの持ち物** として表示。
 
@@ -153,6 +160,17 @@ VITE_FIREBASE_APP_ID=
 Firebase Console でプロジェクトを作成し、Authentication（Google）と Firestore を有効にしてください。
 セキュリティルールは [`firestore.rules`](./firestore.rules) を適用してください（各ユーザーは自分の `users/{uid}` 配下のみ読み書き可）。
 
+### Gemini API（写真から登録）
+
+Vercel の環境変数に設定します（`VITE_` を付けない＝ブラウザに埋め込まれない）。
+
+```env
+GEMINI_API_KEY=        # 必須
+GEMINI_MODEL=          # 任意（既定: gemini-3.8-flash）
+```
+
+ローカルの `npm run dev` では `/api` が動かないため、写真からの登録を試すときは `vercel dev` を使ってください。
+
 ### Gemini API（AI 版持ち物推論 / Phase 2）
 
 ```env
@@ -187,6 +205,7 @@ Vercel の環境変数は Dashboard → Project → Settings → Environment Var
 - [x] FAB → 予定 / 締切タスク / 時間割 選択セレクタ → モード別フォーム
 - [x] 時間割の一括登録（曜日×時限グリッド → 学期分を自動生成）
 - [x] 今週の負荷ビュー（締切の集中する「ヤバい日」を警告）
+- [x] 写真から登録（時間割表・シフト表を Gemini で読み取り）
 - [x] Vercel デプロイ・GitHub 連携
 - [ ] Firebase 本番連携（Google ログイン + Firestore）
 - [ ] Gemini API 持ち物推論（Phase 2）

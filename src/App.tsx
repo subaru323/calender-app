@@ -11,6 +11,8 @@ import { EventModal } from "./components/EventModal/EventModal";
 import { EventTypeSelector } from "./components/EventModal/EventTypeSelector";
 import type { EventMode } from "./components/EventModal/EventTypeSelector";
 import { TimetableModal } from "./components/Timetable/TimetableModal";
+import { VisionImportModal } from "./components/Vision/VisionImportModal";
+import type { TimetableSeed } from "./lib/timetable";
 import { cn, formatDateJa, todayKey } from "./lib/utils";
 
 type Tab = "home" | "calendar" | "deadline" | "settings";
@@ -56,6 +58,10 @@ export default function App() {
 
   // ③ 時間割モーダル
   const [timetableOpen, setTimetableOpen] = useState(false);
+  const [timetableSeed, setTimetableSeed] = useState<TimetableSeed | null>(null);
+
+  // ④ 写真から登録（VLM）
+  const [visionOpen, setVisionOpen] = useState(false);
 
   /** FAB / カレンダーの「この日に追加」→ セレクタを開く */
   function openSelector(date?: string) {
@@ -81,6 +87,20 @@ export default function App() {
   /** セレクタで時間割を選んだ */
   function handleTimetableSelected() {
     setSelectorOpen(false);
+    setTimetableSeed(null);
+    setTimetableOpen(true);
+  }
+
+  /** セレクタで写真から登録を選んだ */
+  function handleVisionSelected() {
+    setSelectorOpen(false);
+    setVisionOpen(true);
+  }
+
+  /** 写真から読み取った時間割 → 時間割エディタで確認してから登録 */
+  function handleVisionTimetable(seed: TimetableSeed) {
+    setVisionOpen(false);
+    setTimetableSeed(seed);
     setTimetableOpen(true);
   }
 
@@ -186,6 +206,7 @@ export default function App() {
         onClose={() => setSelectorOpen(false)}
         onSelect={handleModeSelected}
         onTimetable={handleTimetableSelected}
+        onVision={handleVisionSelected}
       />
 
       {/* ③ 時間割モーダル */}
@@ -193,6 +214,16 @@ export default function App() {
         open={timetableOpen}
         onClose={() => setTimetableOpen(false)}
         onSubmit={handleTimetableSubmit}
+        seed={timetableSeed}
+      />
+
+      {/* ④ 写真から登録 */}
+      <VisionImportModal
+        open={visionOpen}
+        onClose={() => setVisionOpen(false)}
+        events={events}
+        onTimetable={handleVisionTimetable}
+        onShifts={(drafts) => void addManyEvents(drafts)}
       />
 
       {/* ② フォームモーダル */}
