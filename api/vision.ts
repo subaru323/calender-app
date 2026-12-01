@@ -17,6 +17,7 @@ const MAX_IMAGE_CHARS = 3_500_000;
 const TIMETABLE_SCHEMA = {
   type: "OBJECT",
   properties: {
+    multipleGroups: { type: "BOOLEAN" },
     periods: {
       type: "ARRAY",
       items: {
@@ -42,7 +43,7 @@ const TIMETABLE_SCHEMA = {
       },
     },
   },
-  required: ["periods", "cells"],
+  required: ["multipleGroups", "periods", "cells"],
 };
 
 const SHIFT_SCHEMA = {
@@ -74,7 +75,21 @@ const COMMON_RULES = [
   "出力は指定した JSON のみとし、説明文やコードフェンスを付けないこと。",
 ].join("\n");
 
-function timetablePrompt(today: string): string {
+const FILTER_LABELS = {
+  department: "学部・学科",
+  grade: "学年",
+  className: "クラス・コース",
+  term: "学期",
+} as const;
+
+type FilterKey = keyof typeof FILTER_LABELS;
+type TimetableFilter = Partial<Record<FilterKey, string>>;
+const FILTER_KEYS = Object.keys(FILTER_LABELS) as FilterKey[];
+
+function timetablePrompt(today: string, filter?: TimetableFilter): string {
+  const conditions = FILTER_KEYS.filter((key) => filter?.[key]).map(
+    (key) => `${FILTER_LABELS[key]}「${filter?.[key]}」`,
+  );
   return [
     "これは日本の大学・高校の時間割表の画像です。",
     `今日の日付は ${today} です。`,
@@ -82,6 +97,10 @@ function timetablePrompt(today: string): string {
     "- periods: 時限の一覧（上から順に）。label は「1限」などの表記、start は開始時刻。開始時刻が表に無ければ start を省略。",
     "- cells: 授業が入っているコマだけ。weekday は 1=月 2=火 3=水 4=木 5=金 6=土（日曜は出力しない）。period は 1 始まりの時限番号。subject は科目名、room は教室（書かれていれば）。",
     "空きコマ・昼休み・集中講義欄は出力しない。",
+    conditions.length
+      ? `対象は ${conditions.join("、")} の学生です。この条件に当てはまる欄と、全員共通の授業だけを読み取り、他の学部・学年・クラス・学期の授業は含めないこと。条件に当てはまる欄が表に無ければ cells は空配列にすること。`
+      : "対象の学部・学年などは指定されていません。",
+    "multipleGroups: 表に複数の学部・学科・学年・クラス・学期の授業が並んでいて、指定された条件だけでは 1 人分に絞れない場合は true、それ以外は false。",
     COMMON_RULES,
   ].join("\n");
 }
@@ -126,6 +145,12 @@ interface ParsedBody {
   mimeType: string;
   today: string;
   personName?: string;
+  filter?: TimetableFilter;
+}
+
+/** 制御文字と引用符を除き、長さを制限してからプロンプトに入れる */
+function cleanText(value: string): string | undefined {
+  return value.replace(/[\p{Cc}"「」]/gu, "").trim().slice(0, 30) || undefined;
 }
 
 function parseBody(raw: unknown): ParsedBody | string {
@@ -145,10 +170,23 @@ function parseBody(raw: unknown): ParsedBody | string {
   let personName: string | undefined;
   if (b.personName !== undefined) {
     if (typeof b.personName !== "string") return "名前の形式が正しくありません。";
-    // 制御文字と引用符を除き、長さを制限してからプロンプトに入れる
-    personName = b.personName.replace(/[\p{Cc}"「」]/gu, "").trim().slice(0, 30) || undefined;
+    personName = cleanText(b.personName);
   }
-  return { kind: b.kind, image: b.image, mimeType: b.mimeType, today: b.today, personName };
+  let filter: TimetableFilter | undefined;
+  if (b.filter !== undefined) {
+    if (!b.filter || typeof b.filter !== "object") return "絞り込み条件の形式が正しくありません。";
+    const source = b.filter as Record<string, unknown>;
+    const cleaned: TimetableFilter = {};
+    for (const key of FILTER_KEYS) {
+      const value = source[key];
+      if (value === undefined) continue;
+      if (typeof value !== "string") return "絞り込み条件の形式が正しくありません。";
+      const text = cleanText(value);
+      if (text) cleaned[key] = text;
+    }
+    if (Object.keys(cleaned).length) filter = cleaned;
+  }
+  return { kind: b.kind, image: b.image, mimeType: b.mimeType, today: b.today, personName, filter };
 }
 
 interface GeminiPart {
@@ -169,7 +207,9 @@ async function callGemini(
   signal: AbortSignal,
 ): Promise<{ status: number; data: GeminiResponse | null }> {
   const prompt =
-    body.kind === "timetable" ? timetablePrompt(body.today) : shiftPrompt(body.today, body.personName);
+    body.kind === "timetable"
+      ? timetablePrompt(body.today, body.filter)
+      : shiftPrompt(body.today, body.personName);
   const res = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },

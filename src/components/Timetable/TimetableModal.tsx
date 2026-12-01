@@ -143,6 +143,16 @@ export function TimetableModal({
             📷 写真から読み取りました。間違いがないか確認・修正してから登録してください。
           </p>
         )}
+        {seed?.conflicts && seed.conflicts.length > 0 && (
+          <div className="rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-700">
+            <p className="font-semibold">⚠️ 確認が必要です</p>
+            <ul className="mt-1 list-disc pl-5">
+              {seed.conflicts.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* グリッド */}
         <div className="-mx-1 overflow-x-auto">

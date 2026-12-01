@@ -9,6 +9,7 @@ import {
   shiftsFromRaw,
   timetableFromRaw,
   type ShiftCandidate,
+  type TimetableFilter,
   type VisionKind,
 } from "../../lib/vision";
 import { cn, formatDateJa } from "../../lib/utils";
@@ -18,6 +19,13 @@ const inputCls =
   "w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-slate-800 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100";
 
 type Step = "input" | "loading" | "review";
+
+const FILTER_FIELDS: { key: keyof TimetableFilter; label: string; placeholder: string }[] = [
+  { key: "department", label: "学部・学科", placeholder: "例: 経済学部" },
+  { key: "grade", label: "学年", placeholder: "例: 2年" },
+  { key: "className", label: "クラス・コース", placeholder: "例: Bクラス" },
+  { key: "term", label: "学期", placeholder: "例: 後期" },
+];
 
 export function VisionImportModal({
   open,
@@ -37,6 +45,7 @@ export function VisionImportModal({
   const [kind, setKind] = useState<VisionKind>("timetable");
   const [file, setFile] = useState<File | null>(null);
   const [personName, setPersonName] = useState("");
+  const [filter, setFilter] = useState<TimetableFilter>({});
   const [shiftTitle, setShiftTitle] = useState("バイト");
   const [step, setStep] = useState<Step>("input");
   const [error, setError] = useState<string | null>(null);
@@ -73,18 +82,47 @@ export function VisionImportModal({
     try {
       const image = await compressImage(file);
       if (kind === "timetable") {
-        const raw = await requestVision("timetable", image);
+        const conditions: TimetableFilter = {};
+        for (const { key } of FILTER_FIELDS) {
+          const value = filter[key]?.trim();
+          if (value) conditions[key] = value;
+        }
+        const hasConditions = Object.keys(conditions).length > 0;
+        const raw = await requestVision(
+          "timetable",
+          image,
+          hasConditions ? { filter: conditions } : {},
+        );
         if (id !== runId.current) return;
+        // 条件なしで混在表を読むと他学年の授業が混ざるので、入力を促して止める
+        if (raw.multipleGroups === true && !hasConditions) {
+          throw new Error(
+            "複数の学部・学年などが載った表のようです。学部・学年などを入力してから読み取ってください。",
+          );
+        }
         const seed = timetableFromRaw(raw);
         if (Object.keys(seed.grid).length === 0) {
-          throw new Error("時間割を読み取れませんでした。表全体が写るように撮り直してください。");
+          throw new Error(
+            hasConditions
+              ? "条件に合う授業が見つかりませんでした。表に書かれている表記で入力してください。"
+              : "時間割を読み取れませんでした。表全体が写るように撮り直してください。",
+          );
         }
         setStep("input");
-        onTimetable({ grid: seed.grid, periods: seed.periods, includeSat: seed.includeSat });
+        onTimetable({
+          grid: seed.grid,
+          periods: seed.periods,
+          includeSat: seed.includeSat,
+          // 条件を入れても絞り切れない場合は、確認が必要と分かるようにする
+          conflicts:
+            raw.multipleGroups === true
+              ? ["他の学部・学年の授業が混ざっていないか確認してください", ...seed.conflicts]
+              : seed.conflicts,
+        });
         return;
       }
 
-      const raw = await requestVision("shift", image, personName);
+      const raw = await requestVision("shift", image, { personName });
       if (id !== runId.current) return;
       const { shifts, skipped } = shiftsFromRaw(raw);
       if (shifts.length === 0) {
@@ -283,6 +321,32 @@ export function VisionImportModal({
               />
             </label>
           </div>
+
+          {/* 時間割のみ: 混在表から自分の分を絞る条件 */}
+          {kind === "timetable" && (
+            <div>
+              <div className="grid grid-cols-2 gap-3">
+                {FILTER_FIELDS.map((f) => (
+                  <label key={f.key} className="block">
+                    <span className="mb-1.5 block text-sm font-semibold text-slate-600">
+                      {f.label}
+                    </span>
+                    <input
+                      className={inputCls}
+                      value={filter[f.key] ?? ""}
+                      onChange={(e) => setFilter((prev) => ({ ...prev, [f.key]: e.target.value }))}
+                      placeholder={f.placeholder}
+                      maxLength={30}
+                      disabled={step === "loading"}
+                    />
+                  </label>
+                ))}
+              </div>
+              <p className="mt-1 text-xs text-slate-400">
+                複数の学部・学年が載った表は、自分の分を入力してください。自分専用の時間割なら空欄でOK。
+              </p>
+            </div>
+          )}
 
           {/* シフト表のみ: 本人の名前 */}
           {kind === "shift" && (

@@ -14,8 +14,18 @@ import {
 
 export type VisionKind = "timetable" | "shift";
 
+/** 学部・学年などが混在する時間割表から、自分の分を絞り込む条件 */
+export interface TimetableFilter {
+  department?: string; // 学部・学科
+  grade?: string; // 学年
+  className?: string; // クラス・コース
+  term?: string; // 学期
+}
+
 /** /api/vision が返す時間割の生データ */
 export interface RawTimetable {
+  /** 複数の学部・学年などが載っていて、条件なしでは絞れない */
+  multipleGroups?: unknown;
   periods?: Array<{ label?: unknown; start?: unknown }>;
   cells?: Array<{ weekday?: unknown; period?: unknown; subject?: unknown; room?: unknown }>;
 }
@@ -65,7 +75,9 @@ export function normalizeTime(v: unknown, maxHour = 23): string | null {
 }
 
 /** 時間割の生データ → TimetableModal に渡せるシード */
-export function timetableFromRaw(raw: RawTimetable): TimetableSeed & { skipped: number } {
+export function timetableFromRaw(
+  raw: RawTimetable,
+): TimetableSeed & { skipped: number; conflicts: string[] } {
   const rawPeriods = Array.isArray(raw.periods) ? raw.periods : [];
   const periods: Period[] = rawPeriods.length
     ? rawPeriods.slice(0, 10).map((p, i) => ({
@@ -76,6 +88,8 @@ export function timetableFromRaw(raw: RawTimetable): TimetableSeed & { skipped: 
 
   const grid: TimetableGrid = {};
   let skipped = 0;
+  // 同じコマに別の科目があった場合の候補（選択科目や条件の絞り漏れ）
+  const others = new Map<string, string[]>();
   const cells = Array.isArray(raw.cells) ? raw.cells : [];
 
   for (const c of cells) {
@@ -95,6 +109,10 @@ export function timetableFromRaw(raw: RawTimetable): TimetableSeed & { skipped: 
     const key = cellKey(weekday, idx);
     if (grid[key]) {
       skipped++;
+      const list = others.get(key) ?? [];
+      if (grid[key].subject !== subject && !list.includes(subject)) {
+        others.set(key, [...list, subject]);
+      }
       continue;
     }
     const room = asText(c?.room, 20);
@@ -102,7 +120,12 @@ export function timetableFromRaw(raw: RawTimetable): TimetableSeed & { skipped: 
   }
 
   const includeSat = Object.keys(grid).some((k) => k.startsWith("6-"));
-  return { grid, periods, includeSat, skipped };
+  const conflicts = [...others].map(([key, list]) => {
+    const [weekday, idx] = key.split("-").map(Number);
+    const day = "日月火水木金土"[weekday];
+    return `${day}曜${periods[idx].label}: ${[grid[key].subject, ...list].join(" / ")}`;
+  });
+  return { grid, periods, includeSat, skipped, conflicts };
 }
 
 /** 月日が実在するか（2/30 などを弾く） */

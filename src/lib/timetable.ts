@@ -43,6 +43,8 @@ export interface TimetableSeed {
   grid: TimetableGrid;
   periods: Period[];
   includeSat: boolean;
+  /** 1 コマに複数の科目があった箇所など、確認を促す内容 */
+  conflicts?: string[];
 }
 
 export function cellKey(weekday: number, periodIdx: number): string {

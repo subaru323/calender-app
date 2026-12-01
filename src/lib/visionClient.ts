@@ -1,5 +1,5 @@
 import type { CompressedImage } from "./image";
-import type { RawShifts, RawTimetable, VisionKind } from "./vision";
+import type { RawShifts, RawTimetable, TimetableFilter, VisionKind } from "./vision";
 import { todayKey } from "./utils";
 
 /** /api/vision へのリクエスト本文（api/vision.ts と同じ形） */
@@ -9,6 +9,12 @@ export interface VisionRequestBody {
   mimeType: string;
   today: string; // "YYYY-MM-DD"
   personName?: string; // シフト表で本人の行を特定する名前
+  filter?: TimetableFilter; // 時間割表で自分の分を特定する条件
+}
+
+export interface VisionOptions {
+  personName?: string;
+  filter?: TimetableFilter;
 }
 
 /**
@@ -18,17 +24,17 @@ export interface VisionRequestBody {
 export async function requestVision(
   kind: "timetable",
   image: CompressedImage,
-  personName?: string,
+  options?: VisionOptions,
 ): Promise<RawTimetable>;
 export async function requestVision(
   kind: "shift",
   image: CompressedImage,
-  personName?: string,
+  options?: VisionOptions,
 ): Promise<RawShifts>;
 export async function requestVision(
   kind: VisionKind,
   image: CompressedImage,
-  personName?: string,
+  { personName, filter }: VisionOptions = {},
 ): Promise<RawTimetable | RawShifts> {
   const body: VisionRequestBody = {
     kind,
@@ -36,6 +42,7 @@ export async function requestVision(
     mimeType: image.mimeType,
     today: todayKey(),
     ...(personName?.trim() ? { personName: personName.trim() } : {}),
+    ...(filter ? { filter } : {}),
   };
 
   let res: Response;
