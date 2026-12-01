@@ -11,7 +11,7 @@ export function WeeklyLoad({ events }: { events: EventItem[] }) {
   if (total === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+    <section className="rounded-2xl border border-slate-100 bg-white p-4">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-bold text-slate-600">今週の締切</h2>
         <span className="text-xs text-slate-400">
@@ -74,7 +74,6 @@ export function WeeklyLoad({ events }: { events: EventItem[] }) {
       {/* ヤバい日アラート */}
       {busy.length > 0 && (
         <div className="mt-3 flex items-start gap-2 rounded-xl bg-rose-50 px-3 py-2">
-          <span aria-hidden>⚠️</span>
           <p className="text-xs text-rose-700">
             <span className="font-bold">
               {busy.map((d) => `${d.dayNum}日(${d.weekdayLabel})`).join("・")}

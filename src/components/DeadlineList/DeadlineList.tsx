@@ -56,7 +56,6 @@ export function DeadlineList({
           </div>
         ) : (
           <EmptyState
-            emoji="✅"
             title="未完了の締切はありません"
             hint="締切付きの予定を追加すると、ここに優先順位順で並びます。"
           />

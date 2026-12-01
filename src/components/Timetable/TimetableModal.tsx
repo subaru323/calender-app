@@ -136,16 +136,16 @@ export function TimetableModal({
     <Modal open={open} onClose={onClose} title="時間割をまとめて登録">
       <div className="space-y-5">
         <p className="text-sm text-slate-500">
-          科目を入れて「登録」すると、学期ぶんの授業予定が自動で全部入ります 🎓
+          科目を入れて登録すると、学期分の授業予定がまとめて入ります。
         </p>
         {seed && (
-          <p className="rounded-xl bg-violet-50 px-3.5 py-2.5 text-sm text-violet-700">
-            📷 写真から読み取りました。間違いがないか確認・修正してから登録してください。
+          <p className="rounded-xl bg-slate-100 px-3.5 py-2.5 text-sm text-slate-700">
+            写真から読み取りました。間違いがないか確認してから登録してください。
           </p>
         )}
         {seed?.conflicts && seed.conflicts.length > 0 && (
           <div className="rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-700">
-            <p className="font-semibold">⚠️ 確認が必要です</p>
+            <p className="font-semibold">確認が必要です</p>
             <ul className="mt-1 list-disc pl-5">
               {seed.conflicts.map((c) => (
                 <li key={c}>{c}</li>
@@ -345,7 +345,7 @@ export function TimetableModal({
           type="button"
           onClick={handleSubmit}
           disabled={filled === 0}
-          className="w-full rounded-xl bg-brand-600 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="w-full rounded-xl bg-brand-600 py-3.5 font-bold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {filled === 0
             ? "科目を入力してください"

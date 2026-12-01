@@ -14,7 +14,7 @@ function Card({
       <h2 className="mb-2 px-1 text-sm font-bold tracking-wide text-slate-500">
         {title}
       </h2>
-      <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
+      <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-100 bg-white">
         {children}
       </div>
     </section>
@@ -61,7 +61,7 @@ function Toggle({
     >
       <span
         className={cn(
-          "absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition",
+          "absolute top-0.5 h-5 w-5 rounded-full bg-white transition",
           checked ? "left-[22px]" : "left-0.5",
         )}
       />
@@ -126,7 +126,7 @@ export function Settings({
             onClick={() => void signInWithGoogle()}
             className="flex w-full items-center justify-center gap-2 px-4 py-3.5 font-semibold text-slate-700 hover:bg-slate-50"
           >
-            <span aria-hidden>🔑</span> Google でログイン
+            Google でログイン
           </button>
         )}
       </Card>

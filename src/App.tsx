@@ -13,15 +13,16 @@ import type { EventMode } from "./components/EventModal/EventTypeSelector";
 import { TimetableModal } from "./components/Timetable/TimetableModal";
 import { VisionImportModal } from "./components/Vision/VisionImportModal";
 import type { TimetableSeed } from "./lib/timetable";
+import { NavIcon } from "./components/shared/NavIcon";
 import { cn, formatDateJa, todayKey } from "./lib/utils";
 
 type Tab = "home" | "calendar" | "deadline" | "settings";
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: "home", label: "ホーム", icon: "🏠" },
-  { id: "calendar", label: "カレンダー", icon: "🗓️" },
-  { id: "deadline", label: "締切", icon: "🔥" },
-  { id: "settings", label: "設定", icon: "⚙️" },
+const TABS: { id: Tab; label: string }[] = [
+  { id: "home", label: "ホーム" },
+  { id: "calendar", label: "カレンダー" },
+  { id: "deadline", label: "締切" },
+  { id: "settings", label: "設定" },
 ];
 
 const TAB_TITLE: Record<Tab, string> = {
@@ -131,13 +132,8 @@ export default function App() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-md flex-col">
       {/* ヘッダー */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-100 bg-white/80 px-5 py-3.5 backdrop-blur">
-        <div className="flex items-center gap-2">
-          <span className="text-xl" aria-hidden>📌</span>
-          <h1 className="text-lg font-extrabold tracking-tight text-slate-800">
-            {TAB_TITLE[tab]}
-          </h1>
-        </div>
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3.5">
+        <h1 className="text-lg font-bold text-slate-900">{TAB_TITLE[tab]}</h1>
         {tab === "home" && (
           <span className="text-sm font-medium text-slate-400">
             {formatDateJa(todayKey())}
@@ -171,11 +167,11 @@ export default function App() {
           type="button"
           onClick={() => openSelector()}
           aria-label="予定・締切を追加"
-          className="absolute -top-16 right-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-3xl font-light text-white shadow-lg shadow-brand-600/30 transition active:scale-95 hover:bg-brand-700"
+          className="absolute -top-16 right-5 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-2xl text-white hover:bg-brand-700"
         >
           ＋
         </button>
-        <nav className="border-t border-slate-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <nav className="border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
           <div className="grid grid-cols-4">
             {TABS.map((t) => {
               const active = tab === t.id;
@@ -185,13 +181,11 @@ export default function App() {
                   type="button"
                   onClick={() => setTab(t.id)}
                   className={cn(
-                    "flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition",
-                    active ? "text-brand-600" : "text-slate-400",
+                    "flex flex-col items-center gap-1 py-2.5 text-[11px]",
+                    active ? "font-bold text-slate-900" : "text-slate-400",
                   )}
                 >
-                  <span className={cn("text-xl", active && "scale-110")} aria-hidden>
-                    {t.icon}
-                  </span>
+                  <NavIcon name={t.id} />
                   {t.label}
                 </button>
               );

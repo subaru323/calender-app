@@ -13,12 +13,11 @@ export function TypeBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
-        meta.badge,
+        "inline-flex shrink-0 items-center gap-1.5 text-xs text-slate-500",
         className,
       )}
     >
-      <span aria-hidden>{meta.emoji}</span>
+      <span aria-hidden className={cn("h-2 w-2 rounded-full", meta.dot)} />
       {meta.label}
     </span>
   );

@@ -1,5 +1,4 @@
 import type { EventItem } from "../../types";
-import { EVENT_TYPE_META } from "../../lib/eventTypes";
 import { cn, deadlineCountdown } from "../../lib/utils";
 import { TypeBadge } from "./TypeBadge";
 
@@ -47,7 +46,6 @@ export function EventRow({
   onToggle?: (id: string) => void;
   onSelect?: (event: EventItem) => void;
 }) {
-  const meta = EVENT_TYPE_META[event.type];
   const countdown = event.deadline ? deadlineCountdown(event.deadline) : null;
 
   return (
@@ -55,17 +53,13 @@ export function EventRow({
       role={onSelect ? "button" : undefined}
       onClick={() => onSelect?.(event)}
       className={cn(
-        "flex items-center gap-3 rounded-2xl border border-slate-100 bg-white px-3.5 py-3 shadow-sm transition",
-        onSelect && "cursor-pointer active:scale-[0.99] hover:border-slate-200",
+        "flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-3 transition",
+        onSelect && "cursor-pointer hover:border-slate-400",
         event.done && "opacity-60",
       )}
     >
-      {onToggle ? (
+      {onToggle && (
         <Checkbox checked={event.done} onToggle={() => onToggle(event.id)} />
-      ) : (
-        <span className="text-lg" aria-hidden>
-          {meta.emoji}
-        </span>
       )}
 
       <div className="min-w-0 flex-1">
@@ -78,7 +72,7 @@ export function EventRow({
           {event.title}
         </p>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-400">
-          {event.time && <span>🕒 {event.time}</span>}
+          {event.time && <span>{event.time}</span>}
           {countdown && (
             <span
               className={cn(
@@ -90,7 +84,7 @@ export function EventRow({
                     : "text-slate-400",
               )}
             >
-              ⏰ {countdown.label}
+              {countdown.label}
             </span>
           )}
           {event.estimatedMinutes ? <span>所要 {event.estimatedMinutes}分</span> : null}

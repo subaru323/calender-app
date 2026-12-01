@@ -208,14 +208,14 @@ export function VisionImportModal({
                   key={`${s.date}-${s.start}`}
                   className={cn(
                     "flex cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 transition",
-                    on ? "border-emerald-200 bg-emerald-50" : "border-slate-100 bg-white",
+                    on ? "border-slate-900 bg-white" : "border-slate-100 bg-white",
                   )}
                 >
                   <input
                     type="checkbox"
                     checked={on}
                     onChange={() => toggle(i)}
-                    className="h-5 w-5 accent-emerald-600"
+                    className="h-5 w-5 accent-brand-600"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-slate-700">
@@ -249,7 +249,7 @@ export function VisionImportModal({
               type="button"
               onClick={handleRegister}
               disabled={selected.size === 0}
-              className="flex-1 rounded-xl bg-emerald-600 py-3 font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-1 rounded-xl bg-brand-600 py-3 font-bold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {selected.size}件のシフトを登録
             </button>
@@ -261,8 +261,8 @@ export function VisionImportModal({
           <div className="grid grid-cols-2 gap-2">
             {(
               [
-                { k: "timetable", emoji: "📚", label: "時間割", hint: "学期の授業表" },
-                { k: "shift", emoji: "🛍️", label: "シフト表", hint: "バイトの勤務表" },
+                { k: "timetable", label: "時間割", hint: "学期の授業表" },
+                { k: "shift", label: "シフト表", hint: "バイトの勤務表" },
               ] as const
             ).map((o) => (
               <button
@@ -278,7 +278,7 @@ export function VisionImportModal({
                 )}
               >
                 <p className="font-bold text-slate-700">
-                  {o.emoji} {o.label}
+                  {o.label}
                 </p>
                 <p className="mt-0.5 text-xs text-slate-400">{o.hint}</p>
               </button>
@@ -300,9 +300,6 @@ export function VisionImportModal({
                 <img src={previewUrl} alt="選択した画像" className="max-h-56 w-full object-contain" />
               ) : (
                 <>
-                  <span className="text-3xl" aria-hidden>
-                    📷
-                  </span>
                   <span className="mt-1 text-sm font-medium text-slate-500">
                     撮影する / 画像を選ぶ
                   </span>
@@ -375,12 +372,12 @@ export function VisionImportModal({
             type="button"
             onClick={handleRead}
             disabled={!file || step === "loading"}
-            className="w-full rounded-xl bg-brand-600 py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="w-full rounded-xl bg-brand-600 py-3.5 font-bold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {step === "loading" ? "AIが読み取り中…" : "読み取る"}
+            {step === "loading" ? "読み取り中…" : "読み取る"}
           </button>
           <p className="text-center text-[11px] text-slate-400">
-            画像は読み取りのためにAI（Google Gemini）へ送信されます。
+            画像は読み取りのため Google Gemini に送信されます。
           </p>
         </div>
       )}

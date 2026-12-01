@@ -161,18 +161,6 @@ export function EventModal({
     <Modal open={open} onClose={onClose} title={modalTitle}>
       <div className="space-y-5">
 
-        {/* モードバッジ（新規のみ） */}
-        {!initial && mode && (
-          <div className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold",
-            mode === "deadline"
-              ? "bg-rose-100 text-rose-700"
-              : "bg-sky-100 text-sky-700",
-          )}>
-            {mode === "deadline" ? "🔥 締切タスク" : "📅 予定"}
-          </div>
-        )}
-
         {/* タイトル */}
         <div>
           <Label>タイトル</Label>
@@ -202,11 +190,11 @@ export function EventModal({
                   className={cn(
                     "rounded-full px-3 py-1.5 text-sm font-medium transition",
                     active
-                      ? "bg-brand-600 text-white shadow-sm"
+                      ? "bg-brand-600 text-white"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200",
                   )}
                 >
-                  {meta.emoji} {meta.label}
+                  {meta.label}
                 </button>
               );
             })}
@@ -406,10 +394,8 @@ export function EventModal({
             onClick={handleSubmit}
             disabled={!title.trim() || (deadlineLocked && !deadline)}
             className={cn(
-              "ml-auto flex-1 rounded-xl py-3 font-bold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-40",
-              mode === "deadline" && !initial
-                ? "bg-rose-500 hover:bg-rose-600"
-                : "bg-brand-600 hover:bg-brand-700",
+              "ml-auto flex-1 rounded-xl py-3 font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-40",
+              "bg-brand-600 hover:bg-brand-700",
             )}
           >
             {initial ? "保存" : "追加する"}

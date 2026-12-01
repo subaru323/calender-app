@@ -105,7 +105,7 @@ export function Calendar({
               onClick={() => setView(m)}
               className={cn(
                 "rounded-full px-3 py-1 font-medium transition",
-                view === m ? "bg-white text-brand-700 shadow-sm" : "text-slate-500",
+                view === m ? "bg-white text-brand-700" : "text-slate-500",
               )}
             >
               {m === "month" ? "月" : "リスト"}
@@ -116,7 +116,7 @@ export function Calendar({
 
       {view === "month" ? (
         <>
-          <div className="rounded-3xl border border-slate-100 bg-white p-3 shadow-sm">
+          <div className="rounded-3xl border border-slate-100 bg-white p-3">
             {/* 曜日 */}
             <div className="grid grid-cols-7 text-center text-xs font-semibold text-slate-400">
               {WEEKDAYS.map((w, i) => (
@@ -124,8 +124,8 @@ export function Calendar({
                   key={w}
                   className={cn(
                     "py-1.5",
-                    i === 0 && "text-rose-400",
-                    i === 6 && "text-sky-400",
+                    i === 0 && "text-red-500",
+                    i === 6 && "text-blue-500",
                   )}
                 >
                   {w}
@@ -200,7 +200,7 @@ export function Calendar({
                 ))}
               </div>
             ) : (
-              <EmptyState emoji="🗓️" title="この日の予定はありません" />
+              <EmptyState title="この日の予定はありません" />
             )}
           </div>
         </>
@@ -224,7 +224,7 @@ export function Calendar({
               </div>
             ))
           ) : (
-            <EmptyState emoji="🗓️" title="今後の予定はありません" />
+            <EmptyState title="今後の予定はありません" />
           )}
         </div>
       )}
